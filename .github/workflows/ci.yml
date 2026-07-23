@@ -1,0 +1,40 @@
+# MijlAI UI — Visual AI Agent Workflow Builder
+# Copyright © 2026 Mhmod Nemr Alijla. All Rights Reserved.
+# Author:  Mhmod Nemr Alijla <contact@mhmodijla.com>
+# Site:    https://mhmodijla.com
+# License: Proprietary — see LICENSE.md
+# Fingerprint: mna-7f3a9c2e8b1d4f6a
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:info
+      - run: pnpm db:generate
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/mijlai
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/mijlai

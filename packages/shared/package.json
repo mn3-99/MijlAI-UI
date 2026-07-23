@@ -1,0 +1,32 @@
+{
+  "name": "@mijlai/shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MijlAI UI shared package — Zod workflow graph schema and types",
+  "author": "Mhmod Nemr Alijla <contact@mhmodijla.com> (https://mhmodijla.com)",
+  "license": "UNLICENSED",
+  "homepage": "https://mhmodijla.com",
+  "repository": {
+    "type": "git",
+    "url": "git@github.com:mhmodijla/mijlai-ui.git",
+    "directory": "packages/shared"
+  },
+  "x-fingerprint": "mna-7f3a9c2e8b1d4f6a",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.8"
+  }
+}

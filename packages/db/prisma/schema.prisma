@@ -1,0 +1,408 @@
+// MijlAI UI — Visual AI Agent Workflow Builder
+// Copyright © 2026 Mhmod Nemr Alijla. All Rights Reserved.
+// Author:  Mhmod Nemr Alijla <contact@mhmodijla.com>
+// Site:    https://mhmodijla.com
+// License: Proprietary — see LICENSE.md
+// Fingerprint: mna-7f3a9c2e8b1d4f6a
+// MijlAI UI data model — Layer 3 of the build spec.
+// Note: DocumentChunk.embedding (vector(1536)) and its ivfflat index are
+// created via a raw-SQL migration in Phase 5 — Prisma cannot manage vector
+// columns or indexes, so they live outside the schema (queried via $queryRaw).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// The `vector` extension, the `DocumentChunk.embedding vector(1536)` column,
+// and the ivfflat cosine-similarity index are created by a raw-SQL migration
+// in Phase 5 (Knowledge Retrieval). Prisma cannot manage vector columns or
+// their indexes, so they live entirely outside the managed schema; reads and
+// similarity queries use `prisma.$queryRaw`.
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MembershipRole {
+  OWNER
+  ADMIN
+  MEMBER
+  VIEWER
+}
+
+enum WorkflowStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum ExecutionStatus {
+  PENDING
+  RUNNING
+  SUCCESS
+  FAILED
+  CANCELLED
+}
+
+enum StepStatus {
+  PENDING
+  RUNNING
+  SUCCESS
+  FAILED
+  SKIPPED
+  CANCELLED
+}
+
+enum TriggerType {
+  MANUAL
+  WEBHOOK
+  SCHEDULE
+  API
+  CHAT
+  RETRY
+}
+
+enum CredentialType {
+  OPENAI
+  ANTHROPIC
+  GOOGLE
+  MISTRAL
+  AZURE
+  SLACK
+  RESEND
+  HTTP
+  CUSTOM
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  image         String?
+  passwordHash  String?
+  emailVerified DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts          Account[]
+  sessions          Session[]
+  memberships       Membership[]
+  ownedWorkspaces   Workspace[]       @relation("WorkspaceOwner")
+  credentials       Credential[]
+  publishedVersions WorkflowVersion[]
+  auditLogs         AuditLog[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// NextAuth adapter table; adapter-managed, hence no id/timestamps by design.
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Workspace {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  ownerId   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  owner          User            @relation("WorkspaceOwner", fields: [ownerId], references: [id])
+  members        Membership[]
+  workflows      Workflow[]
+  credentials    Credential[]
+  knowledgeBases KnowledgeBase[]
+  apiKeys        ApiKey[]
+  usageRecords   UsageRecord[]
+  auditLogs      AuditLog[]
+}
+
+model Membership {
+  id          String         @id @default(cuid())
+  userId      String
+  workspaceId String
+  role        MembershipRole @default(MEMBER)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, workspaceId])
+  @@index([workspaceId])
+}
+
+model Workflow {
+  id          String         @id @default(cuid())
+  workspaceId String
+  name        String
+  description String?
+  graph       Json
+  version     Int            @default(1)
+  status      WorkflowStatus @default(DRAFT)
+  isTemplate  Boolean        @default(false)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  workspace  Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  versions   WorkflowVersion[]
+  executions Execution[]
+  webhooks   Webhook[]
+  schedules  Schedule[]
+
+  @@index([workspaceId, status])
+}
+
+model WorkflowVersion {
+  id          String   @id @default(cuid())
+  workflowId  String
+  version     Int
+  graph       Json
+  publishedBy String?
+  publishedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workflow  Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  publisher User?    @relation(fields: [publishedBy], references: [id], onDelete: SetNull)
+
+  @@unique([workflowId, version])
+}
+
+model Execution {
+  id          String          @id @default(cuid())
+  workflowId  String
+  version     Int
+  status      ExecutionStatus @default(PENDING)
+  startedAt   DateTime?
+  finishedAt  DateTime?
+  durationMs  Int?
+  triggerType TriggerType     @default(MANUAL)
+  triggerData Json?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  workflow Workflow         @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  steps    ExecutionStep[]
+  events   ExecutionEvent[]
+
+  @@index([workflowId, createdAt])
+  @@index([status])
+}
+
+model ExecutionStep {
+  id           String     @id @default(cuid())
+  executionId  String
+  nodeId       String
+  nodeType     String
+  status       StepStatus @default(PENDING)
+  input        Json?
+  output       Json?
+  startedAt    DateTime?
+  finishedAt   DateTime?
+  errorMessage String?
+  tokensUsed   Int?
+  costUsd      Decimal?   @db.Decimal(10, 6)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  execution Execution @relation(fields: [executionId], references: [id], onDelete: Cascade)
+
+  @@index([executionId])
+}
+
+// Persists every streamed ExecutionEvent (Layer 9) for replay and audit.
+model ExecutionEvent {
+  id          String   @id @default(cuid())
+  executionId String
+  seq         Int
+  type        String
+  payload     Json
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  execution Execution @relation(fields: [executionId], references: [id], onDelete: Cascade)
+
+  @@unique([executionId, seq])
+}
+
+model Credential {
+  id             String         @id @default(cuid())
+  workspaceId    String
+  name           String
+  type           CredentialType
+  encryptedValue Bytes
+  iv             Bytes
+  authTag        Bytes
+  keyId          String         @default("v1")
+  createdBy      String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  creator   User?     @relation(fields: [createdBy], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId])
+}
+
+model KnowledgeBase {
+  id             String   @id @default(cuid())
+  workspaceId    String
+  name           String
+  embeddingModel String   @default("text-embedding-3-small")
+  chunkSize      Int      @default(1000)
+  chunkOverlap   Int      @default(200)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  workspace Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  documents Document[]
+
+  @@index([workspaceId])
+}
+
+model Document {
+  id              String    @id @default(cuid())
+  knowledgeBaseId String
+  name            String
+  content         String    @db.Text
+  metadata        Json?
+  sourceUrl       String?
+  uploadedAt      DateTime  @default(now())
+  indexedAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  knowledgeBase KnowledgeBase  @relation(fields: [knowledgeBaseId], references: [id], onDelete: Cascade)
+  chunks        DocumentChunk[]
+
+  @@index([knowledgeBaseId])
+}
+
+// The `embedding vector(1536)` column and its ivfflat index are added by the
+// Phase 5 raw-SQL migration; keep them out of this model so validate/push/migrate
+// stay green. Access embeddings via prisma.$queryRaw.
+model DocumentChunk {
+  id         String   @id @default(cuid())
+  documentId String
+  content    String   @db.Text
+  ordinal    Int
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId])
+}
+
+model ApiKey {
+  id          String    @id @default(cuid())
+  workspaceId String
+  name        String
+  hashedKey   String    @unique
+  lastUsedAt  DateTime?
+  expiresAt   DateTime?
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+}
+
+model Webhook {
+  id         String   @id @default(cuid())
+  workflowId String
+  path       String   @unique
+  secret     String
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  workflow Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+}
+
+model Schedule {
+  id         String    @id @default(cuid())
+  workflowId String
+  cron       String
+  timezone   String    @default("UTC")
+  isActive   Boolean   @default(true)
+  lastRunAt  DateTime?
+  nextRunAt  DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  workflow Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+}
+
+model UsageRecord {
+  id              String   @id @default(cuid())
+  workspaceId     String
+  month           String // e.g. "2026-07"
+  executionsCount Int      @default(0)
+  tokensUsed      BigInt   @default(0)
+  costUsd         Decimal  @default(0) @db.Decimal(12, 4)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, month])
+}
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  workspaceId  String?
+  userId       String?
+  action       String
+  resourceType String
+  resourceId   String?
+  metadata     Json?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  workspace Workspace? @relation(fields: [workspaceId], references: [id], onDelete: SetNull)
+  user      User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, createdAt])
+}

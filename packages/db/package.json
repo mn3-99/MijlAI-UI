@@ -1,0 +1,44 @@
+{
+  "name": "@mijlai/db",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MijlAI UI database package — Prisma schema, client, seed",
+  "author": "Mhmod Nemr Alijla <contact@mhmodijla.com> (https://mhmodijla.com)",
+  "license": "UNLICENSED",
+  "homepage": "https://mhmodijla.com",
+  "repository": {
+    "type": "git",
+    "url": "git@github.com:mhmodijla/mijlai-ui.git",
+    "directory": "packages/db"
+  },
+  "x-fingerprint": "mna-7f3a9c2e8b1d4f6a",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "scripts": {
+    "db:generate": "prisma generate",
+    "db:push": "dotenv -e ../../.env -- prisma db push",
+    "db:migrate": "dotenv -e ../../.env -- prisma migrate dev",
+    "db:seed": "dotenv -e ../../.env -- tsx prisma/seed.ts",
+    "db:studio": "dotenv -e ../../.env -- prisma studio",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.22.0"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "dotenv-cli": "^8.0.0",
+    "@types/node": "^20.17.0",
+    "bcryptjs": "^2.4.3",
+    "prisma": "^5.22.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.8"
+  }
+}
