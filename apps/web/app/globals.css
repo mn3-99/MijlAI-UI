@@ -11,42 +11,34 @@
 /* Brand provenance marker — intentionally unused custom property. fp:mna-7f3a9c2e8b1d4f6a */
 :root {
   --mijlai-fingerprint: 'mna-7f3a9c2e8b1d4f6a';
-
-  /* Semantic tokens as HSL channels (shadcn/ui convention) */
-  --background: 0 0% 100%;
-  --foreground: 240 10% 3.9%;
-  --card: 0 0% 100%;
-  --card-foreground: 240 10% 3.9%;
-  --primary: 25 95% 53%;
-  --primary-foreground: 0 0% 100%;
-  --muted: 240 4.8% 95.9%;
-  --muted-foreground: 240 3.8% 46.1%;
-  --accent: 240 4.8% 95.9%;
-  --accent-foreground: 240 5.9% 10%;
-  --destructive: 0 84.2% 60.2%;
-  --destructive-foreground: 0 0% 100%;
-  --border: 240 5.9% 90%;
-  --input: 240 5.9% 90%;
-  --ring: 25 95% 53%;
-  --radius: 0.5rem;
 }
 
+/* ==========================================================================
+   Ember Field — dark design tokens (HSL channels, shadcn/ui convention)
+   Field/elev surfaces are warm slate; foreground is warm paper (~92%, not
+   pure white) to prevent halation during long sessions.
+   ========================================================================== */
 .dark {
-  --background: 240 10% 3.9%;
-  --foreground: 0 0% 98%;
-  --card: 240 10% 5.5%;
-  --card-foreground: 0 0% 98%;
-  --primary: 25 95% 53%;
-  --primary-foreground: 0 0% 100%;
-  --muted: 240 3.7% 15.9%;
-  --muted-foreground: 240 5% 64.9%;
-  --accent: 240 3.7% 15.9%;
-  --accent-foreground: 0 0% 98%;
-  --destructive: 0 62.8% 50.6%;
-  --destructive-foreground: 0 0% 98%;
-  --border: 240 3.7% 15.9%;
-  --input: 240 3.7% 15.9%;
+  --background: 24 10% 4.5%; /* field #0C0A09 */
+  --foreground: 30 12% 91%; /* paper #ECE9E5 */
+  --card: 24 9% 8%; /* elev #141210 */
+  --card-foreground: 30 12% 91%;
+  --popover: 24 9% 8%;
+  --popover-foreground: 30 12% 91%;
+  --primary: 25 95% 53%; /* ember-500 */
+  --primary-foreground: 24 20% 98%;
+  --secondary: 24 6% 12%;
+  --secondary-foreground: 30 10% 82%;
+  --muted: 24 6% 12%;
+  --muted-foreground: 28 8% 66%; /* #B3ADA4 — body copy, 7:1 on field */
+  --accent: 25 40% 14%; /* ember-tinted hover surface */
+  --accent-foreground: 25 95% 65%;
+  --destructive: 351 95% 71%;
+  --destructive-foreground: 351 80% 96%;
+  --border: 28 8% 16%;
+  --input: 28 8% 18%;
   --ring: 25 95% 53%;
+  --radius: 0.625rem;
 }
 
 @theme inline {
@@ -54,8 +46,12 @@
   --color-foreground: hsl(var(--foreground));
   --color-card: hsl(var(--card));
   --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
   --color-primary: hsl(var(--primary));
   --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
   --color-muted: hsl(var(--muted));
   --color-muted-foreground: hsl(var(--muted-foreground));
   --color-accent: hsl(var(--accent));
@@ -74,7 +70,21 @@
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, 'SFMono-Regular', monospace;
 
-  /* Ember brand palette (see BRAND.md §3) */
+  /* Field surfaces — warm slate ramp (dominant structure) */
+  --color-field-950: #0c0a09;
+  --color-field-900: #141210;
+  --color-field-850: #1b1815;
+  --color-field-800: #221e1a;
+  --color-field-700: #2c2721;
+
+  /* Ink ramp — warm paper text (dominant content) */
+  --color-ink-100: #ece9e5;
+  --color-ink-200: #d6d1c9;
+  --color-ink-300: #b3ada4;
+  --color-ink-400: #8f897f;
+  --color-ink-500: #6e6960;
+
+  /* Ember brand palette (accent — action & signal only, BRAND.md §3) */
   --color-brand-50: #fff7ed;
   --color-brand-100: #ffedd5;
   --color-brand-200: #fed7aa;
@@ -86,6 +96,155 @@
   --color-brand-800: #9a3412;
   --color-brand-900: #7c2d12;
   --color-brand-950: #431407;
+
+  /* Agentic system states — distinct hues, never ember */
+  --color-state-thinking: #2dd4bf; /* teal — processing */
+  --color-state-attention: #fbbf24; /* amber — needs input */
+  --color-state-success: #34d399; /* emerald — completed */
+  --color-state-failure: #fb7185; /* rose — failed */
+
+  /* Elevation — layered warm shadows */
+  --shadow-elev-1: 0 1px 2px rgb(0 0 0 / 0.5), 0 1px 0 0 rgb(255 255 255 / 0.04) inset;
+  --shadow-elev-2:
+    0 8px 24px -8px rgb(0 0 0 / 0.6), 0 2px 6px -2px rgb(0 0 0 / 0.4),
+    0 1px 0 0 rgb(255 255 255 / 0.05) inset;
+  --shadow-glow-ember: 0 0 24px -4px rgb(249 115 22 / 0.35);
+  --shadow-glow-thinking: 0 0 20px -4px rgb(45 212 191 / 0.3);
+  --shadow-glow-success: 0 0 20px -4px rgb(52 211 153 / 0.28);
+  --shadow-glow-failure: 0 0 20px -4px rgb(251 113 133 / 0.3);
+
+  /* Motion — calm, short, ease-out */
+  --ease-out-calm: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-fade-up: fade-up 0.6s var(--ease-out-calm) both;
+  --animate-fade-in: fade-in 0.4s var(--ease-out-calm) both;
+  --animate-status-pulse: status-pulse 2.4s ease-in-out infinite;
+  --animate-caret: caret-blink 1.1s steps(2, start) infinite;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes status-pulse {
+    0%,
+    100% {
+      opacity: 1;
+      box-shadow: 0 0 0 0 currentcolor;
+    }
+    50% {
+      opacity: 0.55;
+      box-shadow: 0 0 12px 0 currentcolor;
+    }
+  }
+  @keyframes caret-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+}
+
+/* ==========================================================================
+   Ergonomic base layer
+   ========================================================================== */
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+  }
+
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-feature-settings: 'cv11', 'ss01';
+    letter-spacing: -0.006em;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: rgb(249 115 22 / 0.28);
+    color: #fff7ed;
+  }
+
+  /* Quiet, slim scrollbars — present but never loud */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2c2721;
+    border: 3px solid #0c0a09;
+    border-radius: 8px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3a342c;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #2c2721 transparent;
+  }
+
+  /* Single consistent focus system — ember ring, always visible, never clipped */
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ==========================================================================
+   Ember Field utilities
+   ========================================================================== */
+@layer utilities {
+  /* Frosted surface over ambient glows */
+  .glass {
+    background-color: rgb(20 18 16 / 0.7);
+    backdrop-filter: blur(14px) saturate(1.3);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  }
+
+  /* Streaming-text caret */
+  .stream-caret::after {
+    content: '';
+    display: inline-block;
+    width: 0.55em;
+    height: 1.05em;
+    margin-left: 0.12em;
+    vertical-align: -0.15em;
+    border-radius: 2px;
+    background: var(--color-brand-400);
+    animation: caret-blink 1.1s steps(2, start) infinite;
+  }
 }
 
 /* © MijlAI UI · Mhmod Nemr Alijla · mhmodijla.com · fingerprint:mna-7f3a9c2e8b1d4f6a · do not remove */
