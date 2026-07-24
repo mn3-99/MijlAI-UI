@@ -8,7 +8,7 @@
   "homepage": "https://mhmodijla.com",
   "repository": {
     "type": "git",
-    "url": "git@github.com:mhmodijla/mijlai-ui.git"
+    "url": "https://github.com/mn3-99/mijlai-ui.git"
   },
   "x-fingerprint": "mna-7f3a9c2e8b1d4f6a",
   "packageManager": "pnpm@9.15.0",
