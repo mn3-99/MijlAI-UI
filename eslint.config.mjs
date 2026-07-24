@@ -29,6 +29,9 @@ export default tseslint.config(
     rules: {
       ...nextPlugin.configs.recommended.rules,
       ...nextPlugin.configs['core-web-vitals'].rules,
+      // App Router project: the rule looks for a pages/ dir by default and
+      // warns when it can't find one — point it at the app dir instead.
+      '@next/next/no-html-link-for-pages': ['error', 'apps/web/app'],
     },
   },
   {

@@ -11,7 +11,10 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 // Vitest does not read tsconfig paths; mirror the "@" alias from tsconfig.json.
+// tsconfig uses "jsx": "preserve" (for Next's SWC), so esbuild would fall back
+// to the classic React.createElement runtime — force the automatic runtime here.
 export default defineConfig({
+  esbuild: { jsx: 'automatic' },
   resolve: {
     alias: { '@': fileURLToPath(new URL('.', import.meta.url)) },
   },
