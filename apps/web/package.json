@@ -15,9 +15,11 @@
   "scripts": {
     "predev": "tsx ../../scripts/inject-build-info.ts",
     "dev": "next dev",
+    "dev:host": "next dev -H 0.0.0.0 -p 3000",
     "prebuild": "tsx ../../scripts/inject-build-info.ts",
     "build": "next build",
     "start": "next start",
+    "start:host": "next start -H 0.0.0.0 -p 3000",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },

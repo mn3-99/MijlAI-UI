@@ -40,6 +40,7 @@ pnpm docker:up            # postgres+pgvector, redis, minio
 pnpm db:push              # creates schema + generates the client (auto-loads root .env)
 pnpm db:seed              # demo@mijlai.dev / DEMO_PASSWORD (or generated, printed once)
 pnpm dev                  # http://localhost:3000
+pnpm dev:host             # or: listen on 0.0.0.0:3000 (LAN / network access)
 ```
 
 Commit the generated `pnpm-lock.yaml` — CI installs with `--frozen-lockfile`.
@@ -59,6 +60,7 @@ Commit the generated `pnpm-lock.yaml` — CI installs with `--frozen-lockfile`.
 | Command              | What it does                                      |
 | -------------------- | ------------------------------------------------- |
 | `pnpm dev`           | Start the web app (writes `build.json` first)     |
+| `pnpm dev:host`      | Same, but binds `0.0.0.0:3000` (LAN access)       |
 | `pnpm build`         | Production build, all packages                    |
 | `pnpm lint`          | ESLint (flat config, typescript-eslint)           |
 | `pnpm typecheck`     | `tsc --noEmit` across the workspace               |
