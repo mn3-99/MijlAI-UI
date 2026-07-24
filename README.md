@@ -38,7 +38,7 @@ openssl rand -base64 32   # paste into NEXTAUTH_SECRET and CREDENTIAL_ENCRYPTION
 pnpm install
 pnpm docker:up            # postgres+pgvector, redis, minio
 pnpm db:push              # creates schema + generates the client (auto-loads root .env)
-pnpm db:seed              # demo@mijlai.dev / DEMO_PASSWORD (or generated, printed once)
+pnpm db:seed              # demo@mijlai.dev / <DEMO_PASSWORD from your .env>
 pnpm dev                  # http://localhost:3000
 pnpm dev:host             # or: listen on 0.0.0.0:3000 (LAN / network access)
 ```
@@ -54,6 +54,34 @@ Commit the generated `pnpm-lock.yaml` — CI installs with `--frozen-lockfile`.
 | `packages/shared`  | `@mijlai/shared`    | Zod workflow graph schema + shared types       |
 | `packages/engine`  | `@mijlai/engine`    | Execution engine (lands in Phase 4)            |
 | `scripts/`         | —                   | Repo tooling (build info, header stamping)     |
+
+
+## Environment variables
+
+Copy `.env.example` to `.env` and fill in the values relevant to your environment.
+
+| Variable | Required? | Purpose |
+|---|---|---|
+| `NODE_ENV` | yes | `development` or `production` |
+| `DATABASE_URL` | yes | Postgres connection string |
+| `REDIS_URL` | yes | Redis connection string |
+| `NEXTAUTH_SECRET` | yes | Session secret (`openssl rand -base64 32`) |
+| `NEXTAUTH_URL` | yes | Public app URL |
+| `CREDENTIAL_ENCRYPTION_KEY` | yes | AES-256-GCM key for credentials (`openssl rand -base64 32`) |
+| `DEMO_PASSWORD` | for `db:seed` | Demo user password |
+| `OPENAI_API_KEY` | for chat | OpenAI provider |
+| `ANTHROPIC_API_KEY` | for chat | Anthropic provider |
+| `DEEPSEEK_API_KEY` | for chat | DeepSeek provider |
+| `GROQ_API_KEY` | for chat | Groq provider |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | for chat | Gemini provider |
+| `OLLAMA_BASE_URL` | for chat | Local Ollama endpoint |
+| `S3_ENDPOINT` | no | MinIO/S3 endpoint |
+| `S3_ACCESS_KEY` | no | S3 access key |
+| `S3_SECRET_KEY` | no | S3 secret key |
+| `S3_BUCKET` | no | S3 bucket |
+| `RESEND_API_KEY` | no | Email transport |
+| `SENTRY_DSN` | no | Error reporting |
+| `LOG_LEVEL` | no | `debug`, `info`, `warn`, `error` |
 
 ## Scripts
 
