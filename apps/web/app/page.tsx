@@ -19,6 +19,8 @@ import {
   Workflow,
   Zap,
 } from 'lucide-react';
+import Image from 'next/image';
+import Link from 'next/link';
 import type { CSSProperties } from 'react';
 
 import { MessageBubble } from '@/components/chat/message-bubble';
@@ -81,10 +83,10 @@ export default function LandingPage() {
 
       <header className="sticky top-0 z-20 border-b border-white/[0.06] glass">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-6">
-          <a href="/" className="flex items-center gap-2.5">
-            <img src="/brand/logo.svg" alt="MijlAI UI logo" width={28} height={28} className="h-7 w-7" />
+          <Link href="/" className="flex items-center gap-2.5">
+            <Image src="/brand/logo.svg" alt="MijlAI UI logo" width={28} height={28} className="h-7 w-7" />
             <span className="text-[15px] font-semibold tracking-tight text-ink-100">MijlAI UI</span>
-          </a>
+          </Link>
           <nav className="flex items-center gap-7 text-sm text-ink-300">
             <a href="#features" className="transition-colors duration-200 hover:text-ink-100">
               Features
@@ -242,7 +244,7 @@ export default function LandingPage() {
       <footer className="border-t border-white/[0.06]">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-7 text-sm text-ink-400">
           <span className="flex items-center gap-2">
-            <img src="/brand/logo.svg" alt="" width={16} height={16} className="h-4 w-4" />
+            <Image src="/brand/logo.svg" alt="" width={16} height={16} className="h-4 w-4" />
             MijlAI UI
           </span>
           <span>

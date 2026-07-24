@@ -59,4 +59,44 @@ describe('WorkflowGraphSchema', () => {
 
     expect(result.success).toBe(false);
   });
+
+  it('applies http_request node defaults', () => {
+    const parsed = NodeDataSchema.parse({
+      type: 'http_request',
+      label: 'Fetch order',
+      method: 'GET',
+      url: 'https://api.example.com/orders/42',
+    });
+
+    if (parsed.type !== 'http_request') throw new Error('expected http_request node');
+    expect(parsed.headers).toEqual({});
+    expect(parsed.timeout).toBe(30000);
+    expect(parsed.retryCount).toBe(0);
+  });
+
+  it('rejects a label longer than 100 characters', () => {
+    const result = NodeDataSchema.safeParse({
+      ...validLlmNode.data,
+      label: 'x'.repeat(101),
+    });
+
+    expect(result.success).toBe(false);
+  });
+
+  it('preserves branch metadata on condition edges', () => {
+    const parsed = WorkflowGraphSchema.parse({
+      nodes: [],
+      edges: [
+        {
+          id: 'edge-1',
+          source: 'condition-1',
+          target: 'node-2',
+          sourceHandle: 'true',
+          data: { condition: 'true' },
+        },
+      ],
+    });
+
+    expect(parsed.edges[0]?.data?.condition).toBe('true');
+  });
 });

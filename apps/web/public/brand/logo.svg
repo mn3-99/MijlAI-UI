@@ -1,18 +1,18 @@
 <!-- MijlAI UI · "The Ember Hex" · © 2026 Mhmod Nemr Alijla · fp:mna-7f3a9c2e8b1d4f6a -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="af-title">
-  <title id="af-title">MijlAI UI</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="mijlai-title">
+  <title id="mijlai-title">MijlAI UI</title>
   <defs>
-    <linearGradient id="af-ember" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="mijlai-ember" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#FBBF24"/>
       <stop offset="0.55" stop-color="#F97316"/>
       <stop offset="1" stop-color="#EA580C"/>
     </linearGradient>
   </defs>
   <!-- Hexagonal ingot: the forged artifact -->
-  <path d="M32 4 55.3 18v28L32 60 8.7 46V18Z" fill="none" stroke="url(#af-ember)" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M32 4 55.3 18v28L32 60 8.7 46V18Z" fill="none" stroke="url(#mijlai-ember)" stroke-width="4" stroke-linejoin="round"/>
   <!-- Rising three-node circuit: the agent graph -->
-  <path d="M22 42 32 30 42 38" fill="none" stroke="url(#af-ember)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="22" cy="42" r="4.5" fill="url(#af-ember)"/>
-  <circle cx="42" cy="38" r="4.5" fill="url(#af-ember)"/>
-  <circle cx="32" cy="26" r="5" fill="url(#af-ember)"/>
+  <path d="M22 42 32 30 42 38" fill="none" stroke="url(#mijlai-ember)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="22" cy="42" r="4.5" fill="url(#mijlai-ember)"/>
+  <circle cx="42" cy="38" r="4.5" fill="url(#mijlai-ember)"/>
+  <circle cx="32" cy="26" r="5" fill="url(#mijlai-ember)"/>
 </svg>

@@ -33,6 +33,7 @@
     "headers:apply": "tsx scripts/apply-headers.ts"
   },
   "devDependencies": {
+    "@next/eslint-plugin-next": "^15.5.21",
     "@types/node": "^20.17.0",
     "eslint": "^9.17.0",
     "prettier": "^3.4.2",

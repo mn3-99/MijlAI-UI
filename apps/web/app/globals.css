@@ -149,17 +149,20 @@
       box-shadow: 0 0 12px 0 currentcolor;
     }
   }
-  @keyframes caret-blink {
-    50% {
-      opacity: 0;
-    }
-  }
 }
 
 /* ==========================================================================
    Ergonomic base layer
    ========================================================================== */
 @layer base {
+  /* Streaming caret keyframes live outside @theme so they are always
+     emitted — `.stream-caret` references them without a theme utility. */
+  @keyframes caret-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
   * {
     border-color: hsl(var(--border));
   }
