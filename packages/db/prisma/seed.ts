@@ -12,7 +12,10 @@ import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
-const DEMO_PASSWORD = 'password1234';
+const DEMO_PASSWORD = process.env.DEMO_PASSWORD;
+if (!DEMO_PASSWORD) {
+  throw new Error('[seed] DEMO_PASSWORD is not set. Add it to your .env (see .env.example).');
+}
 
 /**
  * Seeds an idempotent demo user + personal workspace so local development
@@ -22,30 +25,34 @@ const DEMO_PASSWORD = 'password1234';
 async function main(): Promise<void> {
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 12);
 
-  const user = await prisma.user.upsert({
-    where: { email: 'demo@mijlai.dev' },
-    update: {},
-    create: {
-      email: 'demo@mijlai.dev',
-      name: 'Demo User',
-      passwordHash,
-      emailVerified: new Date(),
-    },
+  const { user, workspace } = await prisma.$transaction(async (tx) => {
+    const user = await tx.user.upsert({
+      where: { email: 'demo@mijlai.dev' },
+      update: {},
+      create: {
+        email: 'demo@mijlai.dev',
+        name: 'Demo User',
+        passwordHash,
+        emailVerified: new Date(),
+      },
+    });
+
+    const workspace = await tx.workspace.upsert({
+      where: { slug: 'demo' },
+      update: {},
+      create: { name: 'Demo Workspace', slug: 'demo', ownerId: user.id },
+    });
+
+    await tx.membership.upsert({
+      where: { userId_workspaceId: { userId: user.id, workspaceId: workspace.id } },
+      update: {},
+      create: { userId: user.id, workspaceId: workspace.id, role: 'OWNER' },
+    });
+
+    return { user, workspace };
   });
 
-  const workspace = await prisma.workspace.upsert({
-    where: { slug: 'demo' },
-    update: {},
-    create: { name: 'Demo Workspace', slug: 'demo', ownerId: user.id },
-  });
-
-  await prisma.membership.upsert({
-    where: { userId_workspaceId: { userId: user.id, workspaceId: workspace.id } },
-    update: {},
-    create: { userId: user.id, workspaceId: workspace.id, role: 'OWNER' },
-  });
-
-  console.log(`Seeded demo user ${user.email} (password: ${DEMO_PASSWORD})`);
+  console.log(`Seeded demo user ${user.email} in workspace ${workspace.slug}`);
 }
 
 main()

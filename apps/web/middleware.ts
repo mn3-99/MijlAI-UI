@@ -11,19 +11,46 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 import buildInfo from './public/build.json';
 
-const FINGERPRINT = 'mna-7f3a9c2e8b1d4f6a';
-
 /**
- * Stamps brand provenance headers on every response. Runs at the edge; keep
- * it dependency-free beyond the generated build manifest.
+ * Adds operational and security headers to every response. Runs at the edge;
+ * keep it dependency-free beyond the generated build manifest.
  */
 export function middleware(_request: NextRequest): NextResponse {
   const response = NextResponse.next();
-  response.headers.set('X-Powered-By', `MijlAI UI/${buildInfo.version} (${FINGERPRINT})`);
-  response.headers.set('X-Author', 'Mhmod Nemr Alijla');
-  response.headers.set('X-Site', 'https://mhmodijla.com');
-  response.headers.set('X-License', 'Proprietary');
+
+  // Operational build correlation only.
   response.headers.set('X-Build-Id', buildInfo.buildId);
+
+  // Security headers.
+  const csp = [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' blob: data:",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    ...(process.env.NODE_ENV === 'production' ? ["upgrade-insecure-requests"] : []),
+  ].join('; ');
+  response.headers.set('Content-Security-Policy', csp);
+  response.headers.set('X-Frame-Options', 'DENY');
+  response.headers.set('X-Content-Type-Options', 'nosniff');
+  response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  response.headers.set(
+    'Permissions-Policy',
+    'camera=(), microphone=(), geolocation=(), payment=(), usb=()'
+  );
+
+  if (process.env.NODE_ENV === 'production') {
+    response.headers.set(
+      'Strict-Transport-Security',
+      'max-age=63072000; includeSubDomains; preload'
+    );
+  }
+
   return response;
 }
 

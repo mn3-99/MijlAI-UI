@@ -109,7 +109,7 @@ The audit tasks below are the **P0 + P1** portion. They are sized so a single mo
 
 ### 1.1 Build & runtime
 
-- [ ] **P0 — Fix the build crash on `/404` and `/_error` prerender**
+- [x] **P0 — Fix the build crash on `/404` and `/_error` prerender**
   - The `next build` failure stack `at x (.next/server/chunks/479.js:6:1351)` masks a real prerender error by falling back to the Pages Router `/_error`, which then throws the `<Html> should not be imported outside of pages/_document` guard.
   - **Root cause (most likely):** running `next build` while `next dev` is still running corrupts `apps/web/.next` (the two share the directory; dev holds watchers, builds overwrite).
   - **Fix (run before any `next build`):**
@@ -124,12 +124,12 @@ The audit tasks below are the **P0 + P1** portion. They are sized so a single mo
   - The `env -u NODE_ENV` also clears the "non-standard NODE_ENV" warning that has appeared in every build log (the user's shell exports `NODE_ENV`; `next build` wants to own it).
   - Add **never run `pnpm build` while `next dev` is up** to the project memory / contributing guide.
 
-- [ ] **P0 — Replace `apps/web/app/not-found.tsx` if missing, or audit if present**
+- [x] **P0 — Replace `apps/web/app/not-found.tsx` if missing, or audit if present**
   - The audit only confirms `error.tsx` and `global-error.tsx` exist. `app/not-found.tsx` is listed in tasks but unverified.
   - **Action:** add the file (App Router `NotFound` component, server-side, branded, links to `/` and `/chat`) and verify the static `/_not-found` export now uses it (bypasses the Pages Router fallback entirely).
   - If already present, audit it against the same standards as `error.tsx`/`global-error.tsx` (Section 4.1).
 
-- [ ] **P0 — Stop rendering raw `error.message` in `apps/web/app/error.tsx` and `apps/web/app/global-error.tsx`**
+- [x] **P0 — Stop rendering raw `error.message` in `apps/web/app/error.tsx` and `apps/web/app/global-error.tsx`**
   - `error.tsx` line: `{error.message || 'An unexpected error occurred while rendering this page.'}` — leaks file paths, env values, third-party error wording.
   - **Fix:** gate on `process.env.NODE_ENV !== 'production'`:
     ```tsx
@@ -146,7 +146,7 @@ The audit tasks below are the **P0 + P1** portion. They are sized so a single mo
     ```
   - The `digest` is a production-safe correlation token Next provides; the message itself is not.
 
-- [ ] **P0 — Enrich the `console.error` calls in both error boundaries**
+- [x] **P0 — Enrich the `console.error` calls in both error boundaries**
   - Current: `console.error('[mijlai] route error:', error);` / `console.error('[mijlai] global error:', error);` — only the `Error` object, no context.
   - **Fix:** include the fingerprint constant (already declared as `FINGERPRINT` in both files), the `error.digest`, and a request id if available:
     ```ts
@@ -158,7 +158,7 @@ The audit tasks below are the **P0 + P1** portion. They are sized so a single mo
     ```
   - Server-side request/user-id plumbing is a separate (larger) task — flagged in Section 6.
 
-- [ ] **P0 — Security headers in `apps/web/middleware.ts`**
+- [x] **P0 — Security headers in `apps/web/middleware.ts`**
   - Drop `X-Powered-By` (currently leaks `<version> (<fingerprint>)` — fingerprint is enough on its own, version is unnecessary).
   - Drop `X-Author`, `X-Site`, `X-License` from HTTP responses. Move brand provenance to `<meta>` tags in `apps/web/app/layout.tsx` (BRAND.md §7).
   - **Keep `X-Build-Id`** — it's the only one that adds operational value.
@@ -172,7 +172,7 @@ The audit tasks below are the **P0 + P1** portion. They are sized so a single mo
   - Gate `HSTS` and `upgrade-insecure-requests` on `process.env.NODE_ENV === 'production'` so local `http://localhost` dev isn't disrupted.
   - **File to edit:** `apps/web/middleware.ts` (add the headers in the response returned by `middleware`).
 
-- [ ] **P0 — Verify `DEMO_PASSWORD` in `packages/db/prisma/seed.ts` comes from env, not hardcoded**
+- [x] **P0 — Verify `DEMO_PASSWORD` in `packages/db/prisma/seed.ts` comes from env, not hardcoded**
   - **Current:** `const DEMO_PASSWORD = 'password1234';` (hardcoded + logged to stdout).
   - **Fix:**
     ```ts
@@ -183,7 +183,7 @@ The audit tasks below are the **P0 + P1** portion. They are sized so a single mo
     ```
   - Remove `password: ${DEMO_PASSWORD}` from the `console.log` at the end of `main()`.
 
-- [ ] **P0 — Add `DEMO_PASSWORD` and AI provider placeholders to `.env.example`**
+- [x] **P0 — Add `DEMO_PASSWORD` and AI provider placeholders to `.env.example`**
   - In the "Database" section, add:
     ```
     # Seed (local development only — demo login password)
@@ -191,7 +191,7 @@ The audit tasks below are the **P0 + P1** portion. They are sized so a single mo
     ```
   - In a new "AI Providers (chat)" section, add the keys the chat backend will consume (see Section 2.3). Even before the chat backend lands, declaring them in `.env.example` documents the eventual contract.
 
-- [ ] **P0 — Harden `.github/workflows/ci.yml`**
+- [x] **P0 — Harden `.github/workflows/ci.yml`**
   - Add a Postgres 16 service with health checks:
     ```yaml
     services:
@@ -212,11 +212,11 @@ The audit tasks below are the **P0 + P1** portion. They are sized so a single mo
   - Add artifact upload on failure for `.next/` and `**/*.log`.
   - Add a comment to the `pnpm db:generate` step explaining the latent `DATABASE_URL` issue (or fix it by adding the service above).
 
-- [ ] **P0 — Add `.github/dependabot.yml`** for npm workspace + GitHub Actions weekly updates.
+- [x] **P0 — Add `.github/dependabot.yml`** for npm workspace + GitHub Actions weekly updates.
 
 ### 1.2 Source-of-truth files
 
-- [ ] **P0 — Add brand `<meta>` tags to `apps/web/app/layout.tsx`**
+- [x] **P0 — Add brand `<meta>` tags to `apps/web/app/layout.tsx`**
   - Add the fingerprint `<meta name="af-fingerprint" content="mna-7f3a9c2e8b1d4f6a" />` (or via Next's `metadata.other`).
   - Verify `rel="author"` / `rel="license"` `<link>` elements are present in the root `<head>` (they may already be).
   - This is a prerequisite for removing the same info from `middleware.ts` (Section 1.1).

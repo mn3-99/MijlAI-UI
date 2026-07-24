@@ -11,6 +11,8 @@
 
 import { useEffect } from 'react';
 
+const FINGERPRINT = 'mna-7f3a9c2e8b1d4f6a';
+
 /**
  * Root-layout error boundary. App Router requires this file to catch errors
  * thrown by the root layout itself — app/error.tsx only covers children.
@@ -20,7 +22,11 @@ import { useEffect } from 'react';
  */
 export default function GlobalError({ error, reset }: { error: Error; reset: () => void }) {
   useEffect(() => {
-    console.error('[mijlai] global error:', error);
+    console.error('[mijlai] global error:', {
+      fingerprint: FINGERPRINT,
+      digest: (error as Error & { digest?: string }).digest,
+      error,
+    });
   }, [error]);
 
   return (
@@ -35,8 +41,15 @@ export default function GlobalError({ error, reset }: { error: Error; reset: () 
               Something broke on our side
             </h1>
             <p className="mx-auto mt-2 max-w-md text-sm text-ink-300">
-              {error.message || 'An unexpected error occurred.'}
+              {process.env.NODE_ENV !== 'production'
+                ? error.message || 'An unexpected error occurred.'
+                : 'An unexpected error occurred. The details have been logged for our team.'}
             </p>
+            {(error as Error & { digest?: string }).digest ? (
+              <p className="mx-auto mt-1 max-w-md font-mono text-xs text-ink-300">
+                Reference: {(error as Error & { digest?: string }).digest}
+              </p>
+            ) : null}
           </div>
           <button
             type="button"

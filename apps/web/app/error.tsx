@@ -12,10 +12,16 @@
 import Link from 'next/link';
 import { useEffect } from 'react';
 
+const FINGERPRINT = 'mna-7f3a9c2e8b1d4f6a';
+
 /** Route-level error boundary with a real recovery action. */
 export default function ErrorPage({ error, reset }: { error: Error; reset: () => void }) {
   useEffect(() => {
-    console.error('[mijlai] route error:', error);
+    console.error('[mijlai] route error:', {
+      fingerprint: FINGERPRINT,
+      digest: (error as Error & { digest?: string }).digest,
+      error,
+    });
   }, [error]);
 
   return (
@@ -28,8 +34,15 @@ export default function ErrorPage({ error, reset }: { error: Error; reset: () =>
           Something broke on our side
         </h1>
         <p className="mx-auto mt-2 max-w-md text-sm text-ink-300">
-          {error.message || 'An unexpected error occurred while rendering this page.'}
+          {process.env.NODE_ENV !== 'production'
+            ? error.message || 'An unexpected error occurred while rendering this page.'
+            : 'An unexpected error occurred. The details have been logged for our team.'}
         </p>
+        {(error as Error & { digest?: string }).digest ? (
+          <p className="mx-auto mt-1 max-w-md font-mono text-xs text-ink-300">
+            Reference: {(error as Error & { digest?: string }).digest}
+          </p>
+        ) : null}
       </div>
       <div className="flex gap-3">
         <button
