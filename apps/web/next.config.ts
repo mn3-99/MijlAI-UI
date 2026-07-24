@@ -11,7 +11,15 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Middleware sets the branded X-Powered-By; stop Next from overwriting it.
+  poweredByHeader: false,
   transpilePackages: ['@mijlai/shared', '@mijlai/db'],
+  // pdfjs-dist ships raw .mjs workers that must load from node_modules at
+  // runtime — keep it out of the server bundle.
+  serverExternalPackages: ['pdfjs-dist'],
+  // Lint runs as `pnpm lint` (flat config) in CI; `next build`'s legacy
+  // detector cannot see the flat-config plugin and warns falsely.
+  eslint: { ignoreDuringBuilds: true },
 };
 
 export default nextConfig;

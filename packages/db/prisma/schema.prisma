@@ -91,6 +91,7 @@ model User {
   credentials       Credential[]
   publishedVersions WorkflowVersion[]
   auditLogs         AuditLog[]
+  conversations     Conversation[]
 }
 
 model Account {
