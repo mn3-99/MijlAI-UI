@@ -51,7 +51,7 @@ jobs:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/mijlai
       - run: pnpm lint
       - run: pnpm typecheck
-      - run: pnpm --filter @mijlai/db exec prisma migrate deploy
+      - run: pnpm --filter @mijlai/db db:migrate:deploy
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/mijlai
       - run: pnpm test
