@@ -9,6 +9,8 @@
 > - **P3 — LOW / FUTURE**: post-v1 polish.
 > 
 > **State of the repo (as of the last audit pass):** Phase 1 (scaffold) + Phase 1.5 (brand) are complete. Phase 2 (auth & workspaces) and beyond are not yet implemented. The chat implements parts of the design system and the chat backend, but the chat batch was **never applied to disk** — only `code-block.tsx`, the error pages, and the config changes were applied. See **Section 0.2** for the actual disk state.
+>
+> **State reconciliation — full-file verification 2026-07-24:** every §6.2 file was re-read in full. P0 (§1) is genuinely complete on disk, including `not-found.tsx`, brand `<meta>` tags in `layout.tsx`, and the middleware security headers (§0.2's "not applied" list is stale for those items). Verified-complete P1 items are ticked below. **Next execution order:** (1) §2.1 seed dead-code cleanup → (2) §2.1/§2.9 `db:migrate:deploy` script + confirm `packages/db/prisma/migrations/` exists (CI runs `prisma migrate deploy`; a missing migrations dir makes CI red) → (3) §2.2 `tsconfig.base.json` strictness flags → (4) §2.2 `inject-build-info.ts` enrichment → (5) §2.2 `apply-headers.ts`/`globals.css` cleanup + §2.9 coverage → (6) §2.11 docs wave (incl. the stale `password1234` in the README quickstart) → (7) the chat batch §2.3–§2.6 → (8) §2.7 observability + §2.8 rate limiting + §2.10 tests.
 
 ---
 
@@ -227,20 +229,19 @@ The audit tasks below are the **P0 + P1** portion. They are sized so a single mo
 
 ### 2.1 Database
 
-- [ ] **P1 — Wrap `seed.ts` upserts in `prisma.$transaction(async (tx) => {...})`**
-  - Currently the three upserts (user → workspace → membership) are sequential without a transaction; if membership insert fails, the workspace is left orphaned.
-  - Use `tx` (interactive transaction) instead of `prisma` for the inner calls so the whole seed is atomic.
+- [x] **P1 — Wrap `seed.ts` upserts in `prisma.$transaction(async (tx) => {...})`** — verified on disk 2026-07-24: all three upserts (user → workspace → membership) already run inside `prisma.$transaction(async (tx) => …)` and return `{ user, workspace }`.
 
 - [ ] **P1 — Document the `db:migrate:deploy` workflow once the chat backend lands**
   - Add a `db:migrate:deploy` script to `packages/db/package.json` (`"prisma migrate deploy"`, no dotenv wrapper — CI injects `DATABASE_URL`).
   - Update the CI step in `.github/workflows/ci.yml` to `pnpm --filter @mijlai/db db:migrate:deploy`.
 
-- [ ] **P1 — Index review on `schema.prisma`**
-  - All FK indexes are present except: `Webhook.workflowId` and `Schedule.workflowId` (audit finding 12.3 in prior passes).
-  - Add `@@index([workflowId])` to both.
+- [x] **P1 — Index review on `schema.prisma`** — verified on disk 2026-07-24: `Webhook` and `Schedule` both already have `@@index([workflowId])`; finding 12.3 is closed.
 
-- [ ] **P1 — Ensure `prisma.$disconnect()` is called in `seed.ts`**
-  - The current seed has a `finally { void prisma.$disconnect(); }` — verify it remains after the transaction refactor.
+- [x] **P1 — Ensure `prisma.$disconnect()` is called in `seed.ts`** — verified on disk 2026-07-24: `.finally(() => { void prisma.$disconnect(); })` is present (the `void` cleanup is tracked in the dead-code item below).
+
+- [ ] **P1 — Remove dead code in `seed.ts` (blocks the `noUnusedLocals` flag in §2.2)**
+  - After the `DEMO_PASSWORD` env guard, the file still contains three dead lines: `declare const demoPassword: string;`, a redundant second `if (!DEMO_PASSWORD) throw …`, and an unused `const safeDemoPassword: string = DEMO_PASSWORD;`. Delete all three.
+  - Change `.finally(() => { void prisma.$disconnect(); })` to `.finally(() => prisma.$disconnect())` so a disconnect rejection isn't swallowed.
 
 - [ ] **P1 — `bcryptjs` vs `bcrypt` decision**
   - `bcryptjs` is pure JS, slower. Acceptable for seed.
@@ -266,12 +267,7 @@ The audit tasks below are the **P0 + P1** portion. They are sized so a single mo
   - `builtAt` is already present.
   - **File to edit:** `scripts/inject-build-info.ts`.
 
-- [ ] **P1 — `apps/web/next.config.ts` hardening**
-  - `poweredByHeader: false` — stop Next from setting its own `X-Powered-By` (we set the branded one in middleware).
-  - `images: { unoptimized: true }` — pragmatic, especially until SVG → next/image is fully validated.
-  - `eslint: { ignoreDuringBuilds: true }` — suppresses the false "Next.js plugin was not detected in your ESLint configuration" warning (our flat config is fine; the detector looks for legacy `.eslintrc`).
-  - `serverExternalPackages: ['pdfjs-dist']` — for the chat's PDF extraction (when added).
-  - **File to edit:** `apps/web/next.config.ts`.
+- [x] **P1 — `apps/web/next.config.ts` hardening** — verified on disk 2026-07-24: all four flags are present (`poweredByHeader: false`, `images.unoptimized`, `eslint.ignoreDuringBuilds`, `serverExternalPackages: ['pdfjs-dist']`, plus `transpilePackages` for `@mijlai/*`).
 
 - [ ] **P1 — `apps/web/tsconfig.json` strictness audit**
   - `strict: true` ✓.
@@ -290,8 +286,7 @@ The audit tasks below are the **P0 + P1** portion. They are sized so a single mo
   - **Add a unit test** for `replaceExistingHeader` covering JSDoc + copyright-header files (low risk, but the non-greedy regex could misbehave).
   - **`OLD_BRAND = /agent ?forge/i`** — capture the rename in `CHANGELOG.md`.
 
-- [ ] **P1 — Verify `next-env.d.ts` is in `.gitignore`**
-  - Next.js's default template ignores `next-env.d.ts`. Confirm the project follows suit (read the current `.gitignore` once added to chat).
+- [x] **P1 — Verify `next-env.d.ts` git policy** — resolved 2026-07-24: `next-env.d.ts` is intentionally **not** ignored; Next.js recommends committing it (the audit premise was wrong). `.gitignore` verified — no change needed.
 
 ### 2.3 Phase 2a — Backend (server env + providers + file extraction)
 
@@ -415,11 +410,11 @@ The audit tasks below are the **P0 + P1** portion. They are sized so a single mo
 
 - [ ] **P1 — Install `@vitest/coverage-v8`** — `pnpm -C apps/web add -D @vitest/coverage-v8@^2.1.8`.
 
-- [ ] **P1 — `apps/web/next.config.ts`** — `serverExternalPackages: ['pdfjs-dist']` (set when chat lands).
+- [x] **P1 — `apps/web/next.config.ts`** — `serverExternalPackages: ['pdfjs-dist']` — verified on disk 2026-07-24 (duplicate of the §2.2 hardening item; already set ahead of the chat landing).
 
 ### 2.10 Testing
 
-- [ ] **P1 — `apps/web/app/page.test.tsx`** — already exists; keep updated.
+- [x] **P1 — `apps/web/app/page.test.tsx`** — verified on disk 2026-07-24: exists and its assertions match the current landing copy (hero, feature grid, footer provenance). Keep updated as the landing evolves.
 
 - [ ] **P1 — `apps/web/app/chat/page.test.tsx`** — render smoke; assert that the composer, sidebar, and a sample MessageBubble are present.
 
@@ -440,6 +435,10 @@ The audit tasks below are the **P0 + P1** portion. They are sized so a single mo
 - [ ] **P1 — Document footer-vs-header convention** in `BRAND.md` or `CONTRIBUTING.md` — code files get header-stamped, markdown files use footers.
 
 - [ ] **P1 — `README.md` — expand env table** with the AI provider keys added in `.env.example`.
+
+- [ ] **P1 — `README.md` — remove the stale hardcoded demo password**
+  - The quickstart still shows `pnpm db:seed              # demo@mijlai.dev / password1234`, but `seed.ts` now throws when `DEMO_PASSWORD` is unset and never logs the password.
+  - Change the comment to `# demo@mijlai.dev / <DEMO_PASSWORD from your .env>` and note next to `cp .env.example .env` that `DEMO_PASSWORD` is required by `db:seed`.
 
 - [ ] **P1 — `BRAND.md` — add size scale** (xs=h-5, sm=h-7, md=h-10, lg=h-14) and the `<img>`/`<Image>` guidance.
 
