@@ -1,26 +1,5 @@
-# Dependencies
-node_modules/
-
-# Builds
-.next/
-dist/
-build/
-coverage/
-
-# Turbo / caches
-.turbo/
-*.tsbuildinfo
-
-# Env
-.env
-.env.local
-.env.*.local
-
-# Generated build manifest (scripts/inject-build-info.ts)
-apps/web/public/build.json
-
-# OS / editor
-.DS_Store
-.idea/
-.vscode/
 .aider*
+*.log
+.env
+__pycache__/
+*.pyc
