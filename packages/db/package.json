@@ -17,7 +17,7 @@
     ".": "./src/index.ts"
   },
   "prisma": {
-    "seed": "tsx prisma/seed.ts"
+    "seed": "dotenv -e ../../.env -- tsx prisma/seed.ts"
   },
   "scripts": {
     "db:generate": "prisma generate",

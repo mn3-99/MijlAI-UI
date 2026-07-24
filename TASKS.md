@@ -231,17 +231,13 @@ The audit tasks below are the **P0 + P1** portion. They are sized so a single mo
 
 - [x] **P1 — Wrap `seed.ts` upserts in `prisma.$transaction(async (tx) => {...})`** — verified on disk 2026-07-24: all three upserts (user → workspace → membership) already run inside `prisma.$transaction(async (tx) => …)` and return `{ user, workspace }`.
 
-- [ ] **P1 — Document the `db:migrate:deploy` workflow once the chat backend lands**
-  - Add a `db:migrate:deploy` script to `packages/db/package.json` (`"prisma migrate deploy"`, no dotenv wrapper — CI injects `DATABASE_URL`).
-  - Update the CI step in `.github/workflows/ci.yml` to `pnpm --filter @mijlai/db db:migrate:deploy`.
+- [x] **P1 — `db:migrate:deploy` workflow** — script added (commit fc5712e), CI already calls `pnpm --filter @mijlai/db db:migrate:deploy`, and the baseline migration `20260724075252_init` was created and applied 2026-07-24. The `prisma migrate dev` auto-seed initially failed because Prisma's `prisma.seed` hook ran without the root `.env` loaded — fixed by wrapping it with `dotenv -e ../../.env --` (same convention as the other db scripts).
 
 - [x] **P1 — Index review on `schema.prisma`** — verified on disk 2026-07-24: `Webhook` and `Schedule` both already have `@@index([workflowId])`; finding 12.3 is closed.
 
 - [x] **P1 — Ensure `prisma.$disconnect()` is called in `seed.ts`** — verified on disk 2026-07-24: `.finally(() => { void prisma.$disconnect(); })` is present (the `void` cleanup is tracked in the dead-code item below).
 
-- [ ] **P1 — Remove dead code in `seed.ts` (blocks the `noUnusedLocals` flag in §2.2)**
-  - After the `DEMO_PASSWORD` env guard, the file still contains three dead lines: `declare const demoPassword: string;`, a redundant second `if (!DEMO_PASSWORD) throw …`, and an unused `const safeDemoPassword: string = DEMO_PASSWORD;`. Delete all three.
-  - Change `.finally(() => { void prisma.$disconnect(); })` to `.finally(() => prisma.$disconnect())` so a disconnect rejection isn't swallowed.
+- [x] **P1 — Remove dead code in `seed.ts` (blocks the `noUnusedLocals` flag in §2.2)** — done in commit fc5712e; verified on disk 2026-07-24: the three dead lines are gone and the seed now ends with `.finally(() => prisma.$disconnect())`.
 
 - [ ] **P1 — `bcryptjs` vs `bcrypt` decision**
   - `bcryptjs` is pure JS, slower. Acceptable for seed.
