@@ -38,7 +38,7 @@ openssl rand -base64 32   # paste into NEXTAUTH_SECRET and CREDENTIAL_ENCRYPTION
 pnpm install
 pnpm docker:up            # postgres+pgvector, redis, minio
 pnpm db:push              # creates schema + generates the client (auto-loads root .env)
-pnpm db:seed              # demo@mijlai.dev / password1234
+pnpm db:seed              # demo@mijlai.dev / DEMO_PASSWORD (or generated, printed once)
 pnpm dev                  # http://localhost:3000
 ```
 

@@ -432,9 +432,7 @@ The audit tasks below are the **P0 + P1** portion. They are sized so a single mo
 
 - [ ] **P1 — `README.md` — expand env table** with the AI provider keys added in `.env.example`.
 
-- [ ] **P1 — `README.md` — remove the stale hardcoded demo password**
-  - The quickstart still shows `pnpm db:seed              # demo@mijlai.dev / password1234`, but `seed.ts` now throws when `DEMO_PASSWORD` is unset and never logs the password.
-  - Change the comment to `# demo@mijlai.dev / <DEMO_PASSWORD from your .env>` and note next to `cp .env.example .env` that `DEMO_PASSWORD` is required by `db:seed`.
+- [x] **P1 — `README.md` — remove the stale hardcoded demo password** — resolved 2026-07-24 with a behavior change: the seed no longer throws when `DEMO_PASSWORD` is unset; it auto-generates a random password and prints it once (nothing committed). The user upsert now also refreshes `passwordHash` on re-seed so the printed password is always valid. Quickstart comment updated to `demo@mijlai.dev / DEMO_PASSWORD (or generated, printed once)` and `.env.example` documents the auto-generation.
 
 - [ ] **P1 — `BRAND.md` — add size scale** (xs=h-5, sm=h-7, md=h-10, lg=h-14) and the `<img>`/`<Image>` guidance.
 

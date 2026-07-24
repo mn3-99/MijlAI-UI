@@ -7,15 +7,18 @@
  * Fingerprint: mna-7f3a9c2e8b1d4f6a
  */
 
+import { randomBytes } from 'node:crypto';
+
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
-const DEMO_PASSWORD = process.env.DEMO_PASSWORD;
-if (!DEMO_PASSWORD) {
-  throw new Error('[seed] DEMO_PASSWORD is not set. Add it to your .env (see .env.example).');
-}
+// When DEMO_PASSWORD is unset, generate a random one for local development
+// and print it once below (nothing is committed). Set DEMO_PASSWORD in .env
+// to keep a stable login across re-seeds.
+const GENERATED_PASSWORD = !process.env.DEMO_PASSWORD;
+const DEMO_PASSWORD = process.env.DEMO_PASSWORD ?? randomBytes(9).toString('base64url');
 
 /**
  * Seeds an idempotent demo user + personal workspace so local development
@@ -28,7 +31,7 @@ async function main(): Promise<void> {
   const { user, workspace } = await prisma.$transaction(async (tx) => {
     const user = await tx.user.upsert({
       where: { email: 'demo@mijlai.dev' },
-      update: {},
+      update: { passwordHash },
       create: {
         email: 'demo@mijlai.dev',
         name: 'Demo User',
@@ -53,6 +56,10 @@ async function main(): Promise<void> {
   });
 
   console.log(`Seeded demo user ${user.email} in workspace ${workspace.slug}`);
+  if (GENERATED_PASSWORD) {
+    console.log(`[seed] DEMO_PASSWORD was not set — generated one for local dev: ${DEMO_PASSWORD}`);
+    console.log('[seed] Set DEMO_PASSWORD in your .env to keep the same login across re-seeds.');
+  }
 }
 
 main()
