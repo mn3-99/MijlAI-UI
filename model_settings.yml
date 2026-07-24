@@ -1,10 +1,13 @@
-# MijlAI UI — Visual AI Agent Workflow Builder
-# Copyright © 2026 Mhmod Nemr Alijla. All Rights Reserved.
-# Author:  Mhmod Nemr Alijla <contact@mhmodijla.com>
-# Site:    https://mhmodijla.com
-# License: Proprietary — see LICENSE.md
-# Fingerprint: mna-7f3a9c2e8b1d4f6a
 - name: openai/kimi-k3
-  edit_format: diff
   extra_params:
     temperature: 1.0
+  edit_format: diff
+  weak_model_name: openai/kimi-k3
+  use_repo_map: true
+
+- name: openai/kimi-k2.7-code-highspeed
+  extra_params:
+    temperature: 1.0
+  edit_format: diff
+  weak_model_name: openai/kimi-k2.7-code-highspeed
+  use_repo_map: true
