@@ -1,5 +1,30 @@
-.aider*
-*.log
+# Secrets & environment — .env.example (placeholders only) stays tracked
 .env
+.env.*
+!.env.example
+
+# Dependencies & build output
+node_modules/
+.next/
+out/
+dist/
+build/
+coverage/
+.turbo/
+.vercel/
+
+# Generated runtime artifacts
+apps/web/public/build.json
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Python (scripts/tooling)
 __pycache__/
 *.pyc
+
+# Agent tooling
+.aider*
+.TASKS.md.swp

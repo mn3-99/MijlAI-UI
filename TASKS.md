@@ -216,6 +216,12 @@ The audit tasks below are the **P0 + P1** portion. They are sized so a single mo
 
 - [x] **P0 — Add `.github/dependabot.yml`** for npm workspace + GitHub Actions weekly updates.
 
+- [x] **P0 — Remove the hardcoded Postgres password from the baseline migration** — done 2026-07-24: the `ALTER USER postgres PASSWORD 'postgres'` line was removed from `20260724075252_init/migration.sql` and replaced with a comment noting the dev credential lives in `docker-compose.yml`. Residual: if the line was ever committed to pushed history, purge it (§6.1 history-scrub commands) — editing the file alone does not unblock a rejected push.
+
+- [ ] **P0 — Secret-scan sweep**
+  - Run a scanner locally (gitleaks / trufflehog) over the full repo + history; confirm zero findings.
+  - Verified clean this pass: `.env.example` (placeholders only), all `package.json` (no tokens), CI workflow (no inline secrets; Codecov gated on a secret), seed (no committed password), middleware/layout (fingerprint string is a provenance marker, not a credential).
+
 ### 1.2 Source-of-truth files
 
 - [x] **P0 — Add brand `<meta>` tags to `apps/web/app/layout.tsx`**
@@ -610,6 +616,14 @@ pkill -f "next dev" || true
 fuser -k 7474/tcp 2>/dev/null || true
 sleep 1
 nohup pnpm --filter @mijlai/web exec next start -p 7474 -H 0.0.0.0 > /tmp/mijlai-7474.log 2>&1 &
+
+# Secret-scan sweep (run from repo root)
+rg -n "PASSWORD|SECRET|API_KEY|PRIVATE KEY|Bearer " --glob '!node_modules/**' --glob '!.next/**' --glob '!pnpm-lock.yaml' --glob '!.env.example'
+git log -p --all -S "ALTER USER postgres PASSWORD" -- packages/db/prisma/migrations/
+
+# Purge a committed secret from history (only if it was ever pushed/committed)
+git filter-repo --path packages/db/prisma/migrations/20260724075252_init/migration.sql --invert-paths
+# then: git push origin --force --all && git push origin --force --tags
 
 # Audit greps (run from repo root)
 git ls-files | rg -v '\.(svg|png|jpg|webp|ico)$'

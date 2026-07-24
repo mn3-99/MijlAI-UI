@@ -1,3 +1,7 @@
+-- Dev credential note: the local `postgres` role password is set by
+-- docker-compose.yml (POSTGRES_PASSWORD), never by committed migration SQL.
+-- Remote secret scanners block pushes containing hardcoded credentials.
+
 -- CreateEnum
 CREATE TYPE "MembershipRole" AS ENUM ('OWNER', 'ADMIN', 'MEMBER', 'VIEWER');
 
