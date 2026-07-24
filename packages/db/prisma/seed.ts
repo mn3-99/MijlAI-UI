@@ -12,10 +12,14 @@ import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
-const DEMO_PASSWORD = process.env.DEMO_PASSWORD;
-if (!DEMO_PASSWORD) {
+const rawDemoPassword = process.env.DEMO_PASSWORD;
+if (!rawDemoPassword) {
   throw new Error('[seed] DEMO_PASSWORD is not set. Add it to your .env (see .env.example).');
 }
+const DEMO_PASSWORD: string = rawDemoPassword;
+declare const demoPassword: string;
+if (!DEMO_PASSWORD) throw new Error('[seed] DEMO_PASSWORD is not set.');
+const safeDemoPassword: string = DEMO_PASSWORD;
 
 /**
  * Seeds an idempotent demo user + personal workspace so local development
@@ -49,7 +53,7 @@ async function main(): Promise<void> {
       create: { userId: user.id, workspaceId: workspace.id, role: 'OWNER' },
     });
 
-    return { user, workspace };
+    return { user, workspace } as const;
   });
 
   console.log(`Seeded demo user ${user.email} in workspace ${workspace.slug}`);
