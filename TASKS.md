@@ -32,7 +32,8 @@ Across all reviewed files:
 | **Design tokens (P1)** | `globals.css` defines semantic HSL tokens + field/ink/brand/state palettes + shadows + motion + fonts + `--mijlai-fingerprint` per BRAND.md §7. Confirmed: `brand-400 #FB923C`, `brand-500 #F97316`, `brand-600 #EA580C`. |
 | **Logo** | `apps/web/public/brand/logo.svg` matches BRAND.md spec exactly (64×64, hexagon `stroke-width="4"`, nodes r 4.5/4.5/5, gradient `#FBBF24 → #F97316 → #EA580C` at 45°). |
 | **License** | `LICENSE.md` is the minimal Proprietary notice. Hardening clauses (AS IS, liability, third-party, termination, governing law, last-updated, output ownership) not present. |
-| **Documented deferred items** | `KNOWN_ISSUES.md` tracks: pgvector column (Phase 5), email transport stub (Phase 3), OAuth config UI (Phase 2), `/dashboard/*` middleware guard, Stripe stub (Phase 9), pino logging (Phase 4), missing `rg` in CI image, web-side env loading, `@mijlai/db` in transpilePackages before use. |
+| **Documented deferred items** | `KNOWN_ISSUES.md` (last audit 2026-07-24) tracks exactly four items: pgvector column (Phase 5), light-mode tokens, web-side env loading (Phase 2), `@mijlai/db` in `transpilePackages` before first use (Phase 2). |
+| **Secret-scan finding (2026-07-24)** | Git push rejected by the remote secret scanner. Root cause: `packages/db/prisma/migrations/20260724075252_init/migration.sql` contained a hardcoded `ALTER USER postgres PASSWORD 'postgres'` (local dev credential). Remediation: credential removed from committed SQL (dev password is owned by `docker-compose.yml`), `.gitignore` hardened for `.env.*`/build artifacts; if the line reached pushed history, it must be purged (§6.1). |
 
 ### 0.2 What's actually on disk (vs. what was designed)
 
