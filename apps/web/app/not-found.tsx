@@ -7,14 +7,14 @@
  * Fingerprint: mna-7f3a9c2e8b1d4f6a
  */
 
-import Image from 'next/image';
 import Link from 'next/link';
 
 /** App Router 404 — also fixes the default-404 prerender crash on Next 15.5. */
 export default function NotFound() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-6 px-6 text-center">
-      <Image src="/brand/logo.svg" alt="MijlAI UI logo" width={40} height={40} className="h-10 w-10" />
+      {/* eslint-disable-next-line @next/next/no-img-element -- the image optimizer cannot run during static prerender of /404 */}
+      <img src="/brand/logo.svg" alt="MijlAI UI logo" className="h-10 w-10" />
       <div>
         <p className="font-mono text-sm text-brand-400">404</p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight text-ink-100">

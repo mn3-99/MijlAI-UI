@@ -13,6 +13,10 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   // Middleware sets the branded X-Powered-By; stop Next from overwriting it.
   poweredByHeader: false,
+  // The /404 and /_error fallbacks prerender through a path where the image
+  // optimizer cannot run (Next 15.5). The app only ships an SVG logo, which
+  // is never optimized anyway — bypass optimization globally.
+  images: { unoptimized: true },
   transpilePackages: ['@mijlai/shared', '@mijlai/db'],
   // pdfjs-dist ships raw .mjs workers that must load from node_modules at
   // runtime — keep it out of the server bundle.

@@ -9,7 +9,6 @@
 
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect } from 'react';
 
@@ -21,7 +20,8 @@ export default function ErrorPage({ error, reset }: { error: Error; reset: () =>
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-6 px-6 text-center">
-      <Image src="/brand/logo.svg" alt="MijlAI UI logo" width={40} height={40} className="h-10 w-10" />
+      {/* eslint-disable-next-line @next/next/no-img-element -- keep the error boundary free of next/image */}
+      <img src="/brand/logo.svg" alt="MijlAI UI logo" className="h-10 w-10" />
       <div>
         <p className="font-mono text-sm text-state-failure">500</p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight text-ink-100">
