@@ -9,7 +9,7 @@
 
 import { randomBytes } from 'node:crypto';
 
-import { PrismaClient } from '@prisma/client';
+import { Prisma, PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
@@ -28,7 +28,7 @@ const DEMO_PASSWORD = process.env.DEMO_PASSWORD ?? randomBytes(9).toString('base
 async function main(): Promise<void> {
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 12);
 
-  const { user, workspace } = await prisma.$transaction(async (tx) => {
+  const { user, workspace } = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
     const user = await tx.user.upsert({
       where: { email: 'demo@mijlai.dev' },
       update: { passwordHash },

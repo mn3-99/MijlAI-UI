@@ -21,20 +21,24 @@ const FINGERPRINT = 'mna-7f3a9c2e8b1d4f6a';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = resolve(ROOT, 'apps/web/public/build.json');
 
-function gitSha(): string {
+function git(cmd: string, fallback: string): string {
   try {
-    return execSync('git rev-parse --short HEAD', {
+    return execSync(cmd, {
       cwd: ROOT,
       stdio: ['ignore', 'pipe', 'ignore'],
     })
       .toString()
       .trim();
   } catch {
-    return 'unknown';
+    console.warn(`[build-info] "${cmd}" failed; falling back to "${fallback}"`);
+    return fallback;
   }
 }
 
-const sha = gitSha();
+const sha = git('git rev-parse --short HEAD', 'unknown');
+const branch = git('git rev-parse --abbrev-ref HEAD', 'unknown');
+const dirty = git('git status --porcelain', 'unavailable') !== '';
+
 const buildInfo = {
   name: 'mijlai-ui',
   product: 'MijlAI UI',
@@ -45,6 +49,8 @@ const buildInfo = {
   version: '0.1.0',
   buildId: `${Date.now().toString(36)}-${sha}`,
   gitSha: sha,
+  gitBranch: branch,
+  gitDirty: dirty,
   builtAt: new Date().toISOString(),
   fingerprint: FINGERPRINT,
 };

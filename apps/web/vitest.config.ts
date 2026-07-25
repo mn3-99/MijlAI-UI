@@ -18,4 +18,18 @@ export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('.', import.meta.url)) },
   },
+  test: {
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'lcov'],
+      include: ['lib/**', 'components/**', 'app/**'],
+      exclude: [
+        '**/node_modules/**',
+        '**/.next/**',
+        '**/next-env.d.ts',
+        '**/*.test.{ts,tsx}',
+        '**/*.spec.{ts,tsx}',
+      ],
+    },
+  },
 });

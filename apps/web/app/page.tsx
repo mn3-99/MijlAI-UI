@@ -133,16 +133,16 @@ export default function LandingPage() {
             </p>
             <div style={reveal(3)} className="flex animate-fade-up flex-wrap gap-3 pt-1">
               <a
-                href="#quickstart"
+                href="/chat"
                 className="inline-flex h-11 items-center justify-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground shadow-[0_1px_2px_rgb(0_0_0/0.4)] transition-all duration-200 ease-out hover:bg-brand-400 hover:shadow-glow-ember active:scale-[0.97]"
               >
-                Get started
+                Open chat
               </a>
               <a
-                href="#features"
+                href="/signin"
                 className="inline-flex h-11 items-center justify-center rounded-md border border-border bg-field-800 px-5 text-sm font-medium text-ink-100 transition-all duration-200 ease-out hover:border-ink-500/40 hover:bg-field-700 active:scale-[0.97]"
               >
-                Explore features
+                Sign in
               </a>
             </div>
           </div>

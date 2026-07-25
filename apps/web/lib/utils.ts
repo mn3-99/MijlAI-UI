@@ -8,11 +8,13 @@
  */
 
 import { clsx, type ClassValue } from 'clsx';
+import { twMerge } from 'tailwind-merge';
 
 /**
- * Merge conditional class names. Tailwind v4's scanner resolves conflicts
- * at the utility layer, so clsx alone is sufficient here.
+ * Merge conditional class names with Tailwind conflict resolution.
+ * `clsx` handles conditional logic; `twMerge` resolves conflicting
+ * Tailwind utilities (e.g., `px-4 px-6` → `px-6`).
  */
 export function cn(...inputs: ClassValue[]): string {
-  return clsx(inputs);
+  return twMerge(clsx(inputs));
 }

@@ -11,17 +11,11 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 import buildInfo from './public/build.json';
 
-/**
- * Adds operational and security headers to every response. Runs at the edge;
- * keep it dependency-free beyond the generated build manifest.
- */
 export function middleware(_request: NextRequest): NextResponse {
   const response = NextResponse.next();
 
-  // Operational build correlation only.
   response.headers.set('X-Build-Id', buildInfo.buildId);
 
-  // Security headers.
   const csp = [
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
@@ -41,13 +35,13 @@ export function middleware(_request: NextRequest): NextResponse {
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   response.headers.set(
     'Permissions-Policy',
-    'camera=(), microphone=(), geolocation=(), payment=(), usb=()'
+    'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
   );
 
   if (process.env.NODE_ENV === 'production') {
     response.headers.set(
       'Strict-Transport-Security',
-      'max-age=63072000; includeSubDomains; preload'
+      'max-age=63072000; includeSubDomains; preload',
     );
   }
 
@@ -55,5 +49,5 @@ export function middleware(_request: NextRequest): NextResponse {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|brand/).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|brand/|api/).*)'],
 };

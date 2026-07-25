@@ -11,6 +11,7 @@ import type { Metadata, Viewport } from 'next';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import type { ReactNode } from 'react';
 
+import { AuthProvider } from '@/components/auth/auth-provider';
 import './globals.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
@@ -66,10 +67,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body
         className={`${inter.variable} ${jetbrainsMono.variable} bg-background font-sans text-[15px] leading-relaxed text-foreground antialiased`}
       >
-        {/* React 19 hoists these rel links into <head> */}
-        <link rel="author" href="https://mhmodijla.com" />
-        <link rel="license" href="https://mhmodijla.com/license" />
-        {children}
+        <AuthProvider>
+          {/* React 19 hoists these rel links into <head> */}
+          <link rel="author" href="https://mhmodijla.com" />
+          <link rel="license" href="https://mhmodijla.com/license" />
+          {children}
+        </AuthProvider>
       </body>
     </html>
   );

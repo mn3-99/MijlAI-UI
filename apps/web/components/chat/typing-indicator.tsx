@@ -20,19 +20,20 @@ export interface TypingIndicatorProps {
  */
 export function TypingIndicator({ label = 'Thinking', className }: TypingIndicatorProps) {
   return (
-    <output
-      aria-live="polite"
+    <div
+      role="status"
       aria-label={label}
       className={cn('inline-flex items-center gap-1.5 px-1 py-2', className)}
     >
       {[0, 1, 2].map((i) => (
         <span
           key={i}
+          aria-hidden
           className="h-1.5 w-1.5 rounded-full bg-state-thinking animate-status-pulse"
           style={{ animationDelay: `${i * 0.22}s` }}
         />
       ))}
       <span className="sr-only">{label}</span>
-    </output>
+    </div>
   );
 }

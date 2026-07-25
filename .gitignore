@@ -15,6 +15,7 @@ coverage/
 
 # Generated runtime artifacts
 apps/web/public/build.json
+*.tsbuildinfo
 
 # Logs
 *.log

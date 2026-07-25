@@ -7,6 +7,7 @@
  * Fingerprint: mna-7f3a9c2e8b1d4f6a
  */
 
+import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 
 import { NodeDataSchema, WorkflowGraphSchema } from './workflow';
@@ -20,7 +21,7 @@ const validLlmNode = {
     label: 'Draft reply',
     provider: 'openai',
     model: 'gpt-4o',
-    credentialId: crypto.randomUUID(),
+    credentialId: randomUUID(),
   },
 } as const;
 
