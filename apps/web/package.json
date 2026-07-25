@@ -50,7 +50,7 @@
     "@tailwindcss/oxide-linux-x64-gnu": "^4.3.3",
     "@tailwindcss/postcss": "^4.0.0",
     "@types/bcryptjs": "^2.4.6",
-    "@types/node": "^20.17.0",
+    "@types/node": "^26.1.1",
     "@types/react": "~19.1.0",
     "@types/react-dom": "~19.1.0",
     "@vitest/coverage-v8": "^2.1.8",
